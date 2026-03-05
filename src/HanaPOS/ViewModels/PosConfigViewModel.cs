@@ -1,0 +1,257 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using HanaPOS.Models;
+using HanaPOS.Services;
+
+namespace HanaPOS.ViewModels;
+
+public partial class PosConfigViewModel : ObservableObject
+{
+    private readonly IPosConfigService _svc;
+
+    [ObservableProperty] private int _posNo = 1;
+    [ObservableProperty] private string _posNoLabel = "POS1";
+    [ObservableProperty] private bool _printerYn = true;
+    [ObservableProperty] private bool _barcodeYn = true;
+    [ObservableProperty] private bool _vatYn = true;
+    [ObservableProperty] private bool _dualMonitorYn = true;
+    [ObservableProperty] private string _resolution = "1024 X 768";
+    [ObservableProperty] private bool _cdpYn;
+    [ObservableProperty] private bool _fixScannerYn;
+    [ObservableProperty] private bool _kitchenPrinterYn;
+    [ObservableProperty] private string? _cdpType;
+    [ObservableProperty] private string? _swfFile;
+    [ObservableProperty] private decimal _vatRate = 12;
+    [ObservableProperty] private string _saleType = "RETAIL";
+    [ObservableProperty] private bool _scaleYn;
+    [ObservableProperty] private string? _scaleCode;
+    [ObservableProperty] private string _refundType = "All";
+    [ObservableProperty] private bool _touchYn = true;
+    [ObservableProperty] private decimal _marginRate;
+    [ObservableProperty] private string _posType = "SAMSUNG";
+    [ObservableProperty] private int _baudrate = 9600;
+    [ObservableProperty] private string _kitchFont = "X2";
+    [ObservableProperty] private string? _searchNo;
+    [ObservableProperty] private string? _serverSca;
+    [ObservableProperty] private string? _systemNo;
+    [ObservableProperty] private int _kitchenQty;
+    [ObservableProperty] private string? _scaleVal = "20";
+    [ObservableProperty] private string _scaleLeng = "13";
+    [ObservableProperty] private string? _emailAddr;
+    [ObservableProperty] private string? _updateUrl;
+    [ObservableProperty] private string? _cCode = "99";
+    [ObservableProperty] private string? _region;
+    [ObservableProperty] private string _saledateType = "SystemDate";
+    [ObservableProperty] private string? _readyMor;
+    [ObservableProperty] private string _queueType = "NO";
+    [ObservableProperty] private string? _barcoder = "240";
+    [ObservableProperty] private decimal _floatVal = 1.23m;
+    [ObservableProperty] private bool _announceYn;
+    [ObservableProperty] private bool _aspYn;
+    [ObservableProperty] private string? _etc1 = "Foodstamp";
+    [ObservableProperty] private string? _etc2 = "WIC";
+    [ObservableProperty] private string? _etc3 = "EBT";
+    [ObservableProperty] private string? _cancelRe;
+    [ObservableProperty] private string? _changePr = "CHG";
+    [ObservableProperty] private decimal _grade1CashPct = 1;
+    [ObservableProperty] private decimal _grade1CreditPct = 1;
+    [ObservableProperty] private decimal _grade2CashPct = 1;
+    [ObservableProperty] private decimal _grade2CreditPct = 1;
+    [ObservableProperty] private decimal _grade3CashPct = 1;
+    [ObservableProperty] private decimal _grade3CreditPct = 1;
+    [ObservableProperty] private string? _seniorDc = "Y";
+    [ObservableProperty] private string? _guamStyle = "N";
+    [ObservableProperty] private string? _orNo = "Y";
+    [ObservableProperty] private string? _mPw = "#";
+    [ObservableProperty] private string _printerMode = "ON";
+    [ObservableProperty] private string _cdpMode = "NO";
+    [ObservableProperty] private string _fixScannerMode = "NO";
+    [ObservableProperty] private string _dualMonitorMode = "YES";
+    [ObservableProperty] private string _touchMode = "NO";
+    [ObservableProperty] private string _backupMode = "NO";
+    [ObservableProperty] private string _vatMode = "YES";
+    [ObservableProperty] private string _barcodeType = "Item";
+    [ObservableProperty] private string _searchMode = "NO";
+    [ObservableProperty] private string _serverScaMode = "NO";
+    [ObservableProperty] private string _baudrateStr = "9600";
+    [ObservableProperty] private string _kitchenQtyStr = "0";
+    [ObservableProperty] private string _floatStr = "1.23";
+
+    public List<string> NoOnOptions { get; } = ["NO", "ON"];
+    public List<string> YesNoOptions { get; } = ["YES", "NO"];
+    public List<string> BaudrateOptions { get; } = ["9600", "19200", "38400"];
+    public List<string> ResolutionOptions { get; } = ["1024 X 768", "1024 X 600", "800 X 600", "480 X 800"];
+    public List<string> BarcodeOptions { get; } = ["Item"];
+    public List<string> QtyOptions { get; } = ["1"];
+    public List<string> KitchenQtyOptions { get; } = ["0", "00000", "1", "2", "3"];
+    public List<string> FloatOptions { get; } = ["1.23", "0", "1", "2"];
+    public List<string> ChangePrOptions { get; } = ["CHG"];
+    public List<string> GuamStyleOptions { get; } = ["N", "Y"];
+    public List<string> PosNoOptions { get; } = ["POS1", "POS2", "POS3", "POS4", "POS5", "POS6", "POS7", "POS8", "POS9", "All"];
+    public List<string> SaleTypeOptions { get; } = ["SHOP", "RETAIL", "RESTAURANT"];
+    public List<string> RefundTypeOptions { get; } = ["All", "Item"];
+    public List<string> PosTypeOptions { get; } = ["SAMSUNG", "WTP", "CUT2"];
+    public List<string> CdpTypeOptions { get; } = ["2LINE 32CH", "2LINE 20CH", "1LINE 32CH", "1LINE 20CH"];
+    public List<string> KitchFontOptions { get; } = ["X1", "X2"];
+    public List<string> ScaleLengOptions { get; } = ["13", "18", "12"];
+    public List<string> QueueTypeOptions { get; } = ["X1", "X2", "NO"];
+    public List<string> SaledateTypeOptions { get; } = ["SystemDate", "Saledate"];
+
+    public PosConfigViewModel(IPosConfigService svc) => _svc = svc;
+
+    [RelayCommand]
+    private async Task LoadAsync()
+    {
+        var c = await _svc.GetByPosNoAsync(1);
+        if (c != null)
+        {
+            PosNo = c.PosNo;
+            PosNoLabel = PosNo switch { 0 => "All", _ when PosNo >= 1 && PosNo <= 9 => $"POS{PosNo}", _ => "POS1" };
+            PrinterMode = c.PrinterYn ? "ON" : "NO";
+            CdpMode = c.CdpYn ? "ON" : "NO";
+            FixScannerMode = c.FixScannerYn ? "ON" : "NO";
+            DualMonitorMode = c.DualMonitorYn ? "YES" : "NO";
+            TouchMode = c.TouchYn ? "ON" : "NO";
+            BackupMode = c.BackupYn ? "ON" : "NO";
+            VatMode = c.VatYn ? "YES" : "NO";
+            PrinterYn = c.PrinterYn;
+            CdpYn = c.CdpYn;
+            BarcodeYn = c.BarcodeYn;
+            BarcodeType = c.BarcodeYn ? "Item" : "NO";
+            SearchMode = string.IsNullOrEmpty(c.SearchNo) ? "NO" : "ON";
+            ServerScaMode = string.IsNullOrEmpty(c.ServerSca) ? "NO" : "ON";
+            VatYn = c.VatYn;
+            DualMonitorYn = c.DualMonitorYn;
+            Resolution = (c.Resolution ?? "1024x768").Replace("x", " X ").Replace("X  X", "X").Replace("  ", " ").Trim();
+            FixScannerYn = c.FixScannerYn;
+            KitchenPrinterYn = c.KitchenPrinterYn;
+            CdpType = c.CdpType;
+            SwfFile = c.SwfFile;
+            VatRate = c.VatRate;
+            SaleType = c.SaleType ?? "RETAIL";
+            ScaleYn = c.ScaleYn;
+            ScaleCode = c.ScaleCode;
+            RefundType = c.RefundType ?? "All";
+            TouchYn = c.TouchYn;
+            MarginRate = c.MarginRate;
+            PosType = c.PosType ?? "SAMSUNG";
+            Baudrate = c.Baudrate;
+            BaudrateStr = c.Baudrate.ToString();
+            KitchFont = c.KitchFont ?? "X2";
+            SearchNo = c.SearchNo;
+            ServerSca = c.ServerSca;
+            SystemNo = c.SystemNo;
+            KitchenQty = c.KitchenQty;
+            KitchenQtyStr = c.KitchenQty.ToString();
+            ScaleVal = c.ScaleVal ?? "20";
+            ScaleLeng = c.ScaleLeng.ToString();
+            EmailAddr = c.EmailAddr;
+            UpdateUrl = c.UpdateUrl;
+            CCode = c.CCode ?? "99";
+            Region = c.Region;
+            SaledateType = c.SaledateType ?? "SystemDate";
+            ReadyMor = c.ReadyMor;
+            QueueType = c.QueueType ?? "NO";
+            Barcoder = c.Barcoder ?? "240";
+            FloatVal = c.FloatVal;
+            FloatStr = c.FloatVal.ToString("F2");
+            AnnounceYn = c.AnnounceYn;
+            AspYn = c.AspYn;
+            Etc1 = c.Etc1 ?? "Foodstamp";
+            Etc2 = c.Etc2 ?? "WIC";
+            Etc3 = c.Etc3 ?? "EBT";
+            CancelRe = c.CancelRe;
+            ChangePr = c.ChangePr ?? "CHG";
+            Grade1CashPct = c.Grade1CashPct;
+            Grade1CreditPct = c.Grade1CreditPct;
+            Grade2CashPct = c.Grade2CashPct;
+            Grade2CreditPct = c.Grade2CreditPct;
+            Grade3CashPct = c.Grade3CashPct;
+            Grade3CreditPct = c.Grade3CreditPct;
+            SeniorDc = c.SeniorDc ?? "Y";
+            GuamStyle = c.GuamStyle ?? "N";
+            OrNo = c.OrNo ?? "Y";
+            MPw = c.MPw ?? "#";
+        }
+        else
+        {
+            PosNoLabel = "POS1";
+            PrinterMode = PrinterYn ? "ON" : "NO";
+            CdpMode = CdpYn ? "ON" : "NO";
+            FixScannerMode = FixScannerYn ? "ON" : "NO";
+            DualMonitorMode = DualMonitorYn ? "YES" : "NO";
+            TouchMode = TouchYn ? "ON" : "NO";
+            BackupMode = "NO";
+            VatMode = VatYn ? "YES" : "NO";
+        }
+    }
+
+    [RelayCommand]
+    private async Task SaveAsync()
+    {
+        PosNo = PosNoLabel == "All" ? 0 : (int.TryParse(PosNoLabel.Replace("POS", ""), out var p) ? p : 1);
+        PrinterYn = PrinterMode == "ON";
+        CdpYn = CdpMode == "ON";
+        FixScannerYn = FixScannerMode == "ON";
+        DualMonitorYn = DualMonitorMode == "YES";
+        TouchYn = TouchMode == "ON";
+        VatYn = VatMode == "YES";
+        BarcodeYn = BarcodeType == "Item";
+        var c = await _svc.GetByPosNoAsync(PosNo > 0 ? PosNo : 1) ?? new PosConfigItem();
+        c.PosNo = PosNo > 0 ? PosNo : 1;
+        c.PrinterYn = PrinterYn;
+        c.CdpYn = CdpYn;
+        c.BarcodeYn = BarcodeYn;
+        c.VatYn = VatYn;
+        c.DualMonitorYn = DualMonitorYn;
+        c.Resolution = Resolution;
+        c.FixScannerYn = FixScannerYn;
+        c.KitchenPrinterYn = KitchenPrinterYn;
+        c.CdpType = CdpType;
+        c.SwfFile = SwfFile;
+        c.VatRate = VatRate;
+        c.SaleType = SaleType;
+        c.ScaleYn = ScaleYn;
+        c.ScaleCode = ScaleCode;
+        c.RefundType = RefundType;
+        c.TouchYn = TouchYn;
+        c.MarginRate = MarginRate;
+        c.PosType = PosType;
+        c.Baudrate = int.TryParse(BaudrateStr, out var br) ? br : 9600;
+        c.KitchFont = KitchFont;
+        c.SearchNo = SearchNo;
+        c.ServerSca = ServerSca;
+        c.SystemNo = SystemNo;
+        c.KitchenQty = int.TryParse(KitchenQtyStr, out var kq) ? kq : 0;
+        c.ScaleVal = ScaleVal;
+        c.ScaleLeng = int.TryParse(ScaleLeng, out var sl) ? sl : 13;
+        c.EmailAddr = EmailAddr;
+        c.UpdateUrl = UpdateUrl;
+        c.CCode = CCode;
+        c.Region = Region;
+        c.SaledateType = SaledateType;
+        c.ReadyMor = ReadyMor;
+        c.QueueType = QueueType;
+        c.Barcoder = Barcoder;
+        c.FloatVal = decimal.TryParse(FloatStr, out var fv) ? fv : FloatVal;
+        c.AnnounceYn = AnnounceYn;
+        c.AspYn = AspYn;
+        c.Etc1 = Etc1;
+        c.Etc2 = Etc2;
+        c.Etc3 = Etc3;
+        c.CancelRe = CancelRe;
+        c.ChangePr = ChangePr;
+        c.Grade1CashPct = Grade1CashPct;
+        c.Grade1CreditPct = Grade1CreditPct;
+        c.Grade2CashPct = Grade2CashPct;
+        c.Grade2CreditPct = Grade2CreditPct;
+        c.Grade3CashPct = Grade3CashPct;
+        c.Grade3CreditPct = Grade3CreditPct;
+        c.SeniorDc = SeniorDc;
+        c.GuamStyle = GuamStyle;
+        c.OrNo = OrNo;
+        c.MPw = MPw;
+        c.BackupYn = BackupMode == "ON";
+        await _svc.SaveAsync(c);
+    }
+}

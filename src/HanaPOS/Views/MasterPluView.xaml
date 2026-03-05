@@ -1,0 +1,11 @@
+<UserControl x:Class="HanaPOS.Views.MasterPluView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="8">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+            <TextBlock Text="상품 마스터 (Master PLU)" FontSize="18" FontWeight="Bold" Margin="0,0,0,8"/>
+            <TextBlock Text="Phase 2 후반 / Phase 3에서 구현 예정" Foreground="Gray"/>
+            <Button Content="Close" Click="Close_Click" Padding="16,8" Margin="0,16,0,0" HorizontalAlignment="Center"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

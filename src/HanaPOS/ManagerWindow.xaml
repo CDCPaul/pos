@@ -1,0 +1,63 @@
+<Window x:Class="HanaPOS.ManagerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:HanaPOS"
+        xmlns:views="clr-namespace:HanaPOS.Views"
+        mc:Ignorable="d"
+        Title="HanaPOS Manager Program"
+        Height="650" Width="950"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Menu Grid.Row="0" Background="#F5F5F5">
+            <MenuItem Header="_Base Data">
+                <MenuItem Header="Employee" Click="MenuEmployee_Click"/>
+                <MenuItem Header="POS Config" Click="MenuPosConfig_Click"/>
+                <MenuItem Header="Receipt Title" Click="MenuReceiptTitle_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Data">
+                <MenuItem Header="Employee" Click="MenuEmployee_Click"/>
+                <MenuItem Header="Vendor" Click="MenuVendor_Click"/>
+                <MenuItem Header="POSCONFIG" Click="MenuPosConfig_Click"/>
+                <MenuItem Header="Master PLU" Click="MenuMasterPlu_Click"/>
+                <Separator/>
+                <MenuItem Header="Close" Click="MenuClose_Click"/>
+                <Separator/>
+                <MenuItem Header="POS 열기" Click="MenuOpenPos_Click" FontWeight="Bold"/>
+            </MenuItem>
+            <MenuItem Header="_Customer"/>
+            <MenuItem Header="_Receive"/>
+            <MenuItem Header="_Purchase Order"/>
+            <MenuItem Header="_Daily"/>
+            <MenuItem Header="_Report Sale"/>
+            <MenuItem Header="_Restaurant"/>
+            <MenuItem Header="WHOLE _SALE"/>
+            <MenuItem Header="_Version"/>
+        </Menu>
+
+        <Grid Grid.Row="1" Margin="8" Background="White">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                <TextBlock Text="HanaPOS Manager" FontSize="18" FontWeight="Bold"/>
+                <TextBlock Text="필리핀 세부/보홀 오프라인 POS - 관리자" Foreground="Gray" FontSize="12" Margin="0,2,0,0"/>
+            </StackPanel>
+
+            <ContentControl x:Name="ContentArea" Grid.Row="1"/>
+
+            <Border Grid.Row="2" Background="#F0F0F0" Padding="8,4" Margin="0,8,0,0">
+                <TextBlock Text="{Binding StatusMessage}" FontSize="12"/>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
